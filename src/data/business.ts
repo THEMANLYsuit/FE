@@ -24,11 +24,18 @@ export const KAKAO_CHANNEL = {
   friend: "https://pf.kakao.com/_ZiAxiX/friend",
 } as const;
 
-/** 매장 안내 — 예약 규칙(BE app.booking)과 같은 값이어야 한다. 화 · 수 휴무. */
+/**
+ * 매장 안내 — 2026-11-30 고객 변경: 휴무 목 · 금(전에는 화 · 수), 평일 10–19시 · 주말 12–21시, 브레이크 타임 16–17시(평일 · 주말 같다).
+ * 레오네페리토(같은 매장) data/business OFFLINE_SHOP 도 같은 값이다. 사이트 예약(BE app.booking)은 쓰지 않는다 — 예약은 네이버.
+ */
 export const SHOP = {
-  openDays: "월 · 목 · 금 · 토 · 일",
-  closedDays: "화 · 수 휴무",
-  hours: "10:00 – 20:00",
+  openDays: "월 · 화 · 수 · 토 · 일",
+  closedDays: "목 · 금 휴무",
+  /** 한 줄 — 푸터 · 예약 안내 */
+  hours: "평일 10:00 – 19:00 · 주말 12:00 – 21:00",
+  weekdayHours: "평일 10:00 – 19:00",
+  weekendHours: "주말 12:00 – 21:00",
+  breakTime: "브레이크 타임 16:00 – 17:00 (평일 · 주말 동일)",
   mapQuery: "경기도 수원시 영통구 매영로425번길 1",
   /** 네이버 지도 — 레오네페리토와 같은 매장(2026-10-20 고객 전달). 메인 «지도보기» 가 연다 */
   mapUrl: "https://naver.me/xJGvF38R",

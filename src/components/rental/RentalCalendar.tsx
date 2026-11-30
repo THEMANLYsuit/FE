@@ -24,10 +24,10 @@ import {
  * 오늘은 브라우저에서 읽는다. 정적 빌드라 빌드한 날을 오늘로 쓰면 하루만 지나도 틀린다.
  */
 
-const MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-const WEEK_HEAD = ["S", "M", "T", "W", "T", "F", "S"];
+export const MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+export const WEEK_HEAD = ["S", "M", "T", "W", "T", "F", "S"];
 /** 앞으로 넘겨 볼 수 있는 달 수 */
-const MONTHS_AHEAD = 6;
+export const MONTHS_AHEAD = 6;
 /** 착용일 동그라미 — 메인 체형 화살표와 같은 빨강 */
 const WEAR_RED = "#C83A3A";
 
@@ -38,13 +38,21 @@ const todayKey = () => {
   return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
 };
 
-export function RentalCalendar() {
+/** 오늘(자정). 정적 HTML · 첫 그림에서는 null — 수트 선택 옵션의 대여 달력도 같이 쓴다 */
+export function useToday(): Date | null {
   const key = useSyncExternalStore(subscribeNever, todayKey, () => "");
-  const today = useMemo(() => {
+  return useMemo(() => {
     if (!key) return null;
     const [y, m, d] = key.split("-").map(Number);
     return new Date(y, m, d);
   }, [key]);
+}
+
+/** 달력 아래 요약 글 — 숫자까지 고딕(2026-11-30 고객 "숫자 부분 고딕체로". 달력 안 숫자는 지금 그대로) */
+export const GOTHIC = { fontFamily: "var(--font-korean), sans-serif" } as const;
+
+export function RentalCalendar() {
+  const today = useToday();
 
   // 보는 달 — 처음에는 날짜가 열리는 첫날이 든 달(월말이면 다음 달로 넘어간다)
   const [shift, setShift] = useState(0);
@@ -177,7 +185,7 @@ export function RentalCalendar() {
       </CalendarShell>
 
       {/* 고른 일정 요약 — 화면 읽기 프로그램에도 바뀔 때마다 읽힌다 */}
-      <div aria-live="polite" className="text-secondary min-h-[4.5rem] text-sm leading-relaxed">
+      <div aria-live="polite" style={GOTHIC} className="text-secondary min-h-[4.5rem] text-sm leading-relaxed">
         {!wear ? (
           <p>
             수트가 필요한 날짜를 눌러 주세요. 날짜는 오늘부터 {shortDate(schedule.firstOpen)} 이후로 고를 수 있습니다.
@@ -220,7 +228,7 @@ export function RentalCalendar() {
   );
 }
 
-function CalendarShell({ children, ...rest }: { children: React.ReactNode } & React.HTMLAttributes<HTMLDivElement>) {
+export function CalendarShell({ children, ...rest }: { children: React.ReactNode } & React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div {...rest} className="rounded-[14px] bg-[#3a3835] px-3 py-4 md:px-6 md:py-6">
       {children}

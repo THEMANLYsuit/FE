@@ -44,7 +44,9 @@ export function OfflineShop({ business }: { business: BusinessInfo }) {
                 <dd className="mt-2 flex flex-col gap-1 text-sm leading-relaxed text-white/75">
                   <span>운영일 : {SHOP.openDays}</span>
                   <span>휴무일 : {SHOP.closedDays}</span>
-                  <span>{SHOP.hours}</span>
+                  <span>{SHOP.weekdayHours}</span>
+                  <span>{SHOP.weekendHours}</span>
+                  <span>{SHOP.breakTime}</span>
                 </dd>
               </div>
             </dl>

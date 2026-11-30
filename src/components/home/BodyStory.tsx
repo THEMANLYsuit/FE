@@ -88,7 +88,9 @@ function Photo({ src, alt, hint, className }: { src: string | null; alt: string;
 
 /**
  * 빨간 화살표 (2026-11-18 고객 요청) — 왼쪽 사람 팔통, 가운데 사람 어깨 끝선 · 허리, 오른쪽 사람 배 라인을 따라 아래로.
- * 좌표는 잘라 낸 사진과 같은 1100 × 534 기준. 선은 화면 크기와 상관없이 1.5px(non-scaling-stroke)로 얇게, 화살촉도 작게.
+ * 좌표는 잘라 낸 사진과 같은 1100 × 534 기준. 선 굵기는 화면 크기와 상관없이 같다(non-scaling-stroke).
+ * 2026-11-30 고객 요청: 굵기는 처음(4 · 사진 따라 커짐)과 11-18(1.5px) 사이로 2.75px. 왼쪽 팔통은 소매 바로 아래로 조금 올리고,
+ * 오른쪽 배 라인은 배에서 조금 떨어져 더 크게 휘게.
  */
 function Arrows({ className, center, mobile = false }: { className: string; center: boolean; mobile?: boolean }) {
   // 사진과 같은 자리 — PC 는 아래에 붙고(xMidYMax), 폰은 가운데(xMidYMid). preserveAspectRatio 는 CSS 로 못 바꿔 둘을 그리고 하나만 보인다
@@ -102,13 +104,13 @@ function Arrows({ className, center, mobile = false }: { className: string; cent
       className={`pointer-events-none absolute inset-0 h-full w-full ${mobile ? "md:hidden" : "max-md:hidden"} ${className}`}
     >
       <defs>
-        <marker id={id} viewBox="0 0 10 10" refX="7" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
-          <path d="M1 1 9 5 1 9" fill="none" stroke="#C83A3A" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+        <marker id={id} viewBox="0 0 10 10" refX="7" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse">
+          <path d="M1 1 9 5 1 9" fill="none" stroke="#C83A3A" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
         </marker>
       </defs>
-      <g fill="none" stroke="#C83A3A" strokeWidth="1.5" strokeLinecap="round" vectorEffect="non-scaling-stroke">
+      <g fill="none" stroke="#C83A3A" strokeWidth="2.75" strokeLinecap="round" vectorEffect="non-scaling-stroke">
         {/* 왼쪽 — 팔통(위팔) 둘레 */}
-        <path d="M26 336 C38 360 70 360 82 336" vectorEffect="non-scaling-stroke" {...line} />
+        <path d="M28 310 C42 338 78 338 92 310" vectorEffect="non-scaling-stroke" {...line} />
         {center && (
           <>
             {/* 가운데 — 어깨 끝선에서 끝선까지 */}
@@ -118,7 +120,7 @@ function Arrows({ className, center, mobile = false }: { className: string; cent
           </>
         )}
         {/* 오른쪽 — 배 라인을 따라 아래로 */}
-        <path d="M896 264 C866 314 862 392 880 440" vectorEffect="non-scaling-stroke" markerEnd={`url(#${id})`} />
+        <path d="M888 272 C846 318 830 396 856 446" vectorEffect="non-scaling-stroke" markerEnd={`url(#${id})`} />
       </g>
     </svg>
   );
