@@ -184,9 +184,9 @@ export const BODY_STORY = {
 export const PROCESS_PROMO = {
   title: "더맨리 맞춤 수트 제작 순서 및 소요 기간",
   steps: [
-    { name: "상담 및 채촌, 원단 선택", note: "개인에 맞는 사이즈 체크와 수트 원단 선택 과정입니다.", gap: "14~18일 소요" as string | null },
+    { name: "상담 및 채촌, 원단 선택", note: "개인에 맞는 사이즈 체크와 수트 원단 선택 과정입니다." as string | null, gap: "14~18일 소요" as string | null },
     { name: "가봉 제품 피팅, 상세 점검", note: "가봉제품 피팅과 상세 점검 그리고 셔츠, 구두 옵션 선택 과정입니다.", gap: "14~18일 소요" as string | null },
-    { name: "완성 제품 피팅 및 픽업", note: "마지막으로 완성 제품 확인 과정 및 수령입니다.", gap: null as string | null },
+    { name: "완성 제품 피팅 및 픽업", note: null, gap: null as string | null }, // 2026-12-11 고객: 설명 삭제
   ],
   body: "이 단계에 따라 맞춤 수트를 제작해 드립니다.",
   /** 둘째 줄 — 앞 · 굵게 · 뒤 */

@@ -92,7 +92,8 @@ export function Header({ overHero = false, film = false }: { overHero?: boolean;
           <ul className="flex flex-col items-center gap-4 md:gap-5">
             {MENU.map((m, i) => {
               const external = "external" in m && m.external;
-              const cls = `ease-fluid inline-flex min-h-11 items-center px-4 text-lg font-medium tracking-[-0.01em] transition-colors duration-300 hover:text-accent focus-visible:text-accent md:text-xl ${
+              // 2026-12-11 고객: 메뉴 글자 굵게 · 조금 더 크게 (18 · 20px → 20 · 24px)
+              const cls = `ease-fluid inline-flex min-h-11 items-center px-4 text-xl font-bold tracking-[-0.01em] transition-colors duration-300 hover:text-accent focus-visible:text-accent md:text-2xl ${
                 "primary" in m && m.primary ? "text-accent" : "text-muted"
               }`;
               return (
