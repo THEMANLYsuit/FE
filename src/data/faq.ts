@@ -10,7 +10,17 @@ export interface FaqItem {
   a: string;
 }
 
-export const FAQ: { title: string; items: FaqItem[] }[] = [
+/** 질문 묶음 (예: 예약 및 방문 안내) */
+export interface FaqGroup {
+  title: string;
+  items: FaqItem[];
+}
+
+/**
+ * 빌드 때 그리는 기본값. 2026-12-11 부터 손님 화면은 레오네 관리자 › 더맨리 › 자주 묻는 질문 에서 고친 것을
+ * 브라우저에서 읽어 바꿔 그린다(lib/leoneContent) — 서버가 안 될 때만 이 내용이 남는다.
+ */
+export const FAQ: FaqGroup[] = [
   {
     title: "예약 및 방문 안내",
     items: [

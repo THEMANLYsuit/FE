@@ -1,10 +1,11 @@
 "use client";
 
 import { ArrowCounterClockwise, CaretLeft, CaretRight } from "@phosphor-icons/react/dist/ssr";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { CalendarShell, GOTHIC, MONTHS_AHEAD, MONTHS_EN, WEEK_HEAD, useToday } from "@/components/rental/RentalCalendar";
 import { PIECE_LABEL, RENTAL_ITEMS, RENTAL_SIZES, type RentalBlock, type RentalItem, type RentalPiece, type RentalSize } from "@/data/rental";
+import { fetchRentalItems } from "@/lib/leoneContent";
 import { longDate, monthWeeks } from "@/lib/rentalSchedule";
 
 /**
@@ -16,7 +17,8 @@ import { longDate, monthWeeks } from "@/lib/rentalSchedule";
  *         «선택 초기화» 도 같이 따라다닌다.
  *
  * 한 번에 한 수트만 고른다 — 다른 수트의 사이즈를 누르면 그 수트로 바뀐다.
- * 대여 불가 날짜는 data/rental 의 blocks(지금은 파일, 더맨리 서버가 뜨면 관리자 › 렌탈).
+ * 수트 사진 · 이름 · 대여 불가 날짜는 레오네 관리자 › 더맨리 › 렌탈 수트 에서 고친 것을 들어올 때 읽어 온다(lib/leoneContent).
+ * 읽어 오는 동안은 빈 칸(«사진 준비 중» 을 띄우지 않는다), 서버가 안 되면 data/rental 의 기본값.
  */
 
 interface Selection {
@@ -43,15 +45,26 @@ function rangeText(b: RentalBlock) {
 }
 
 /** 고른 조각 · 사이즈에 걸리는 대여 불가 기간 */
-function activeBlocks(pick: Selection | null): { item: RentalItem; blocks: RentalBlock[] } | null {
+function activeBlocks(items: RentalItem[], pick: Selection | null): { item: RentalItem; blocks: RentalBlock[] } | null {
   if (!pick) return null;
-  const item = RENTAL_ITEMS.find((i) => i.key === pick.key);
+  const item = items.find((i) => i.key === pick.key);
   if (!item) return null;
   return { item, blocks: item.blocks.filter((b) => pick[b.piece] === b.size) };
 }
 
 export function RentalOptions() {
   const [pick, setPick] = useState<Selection | null>(null);
+  /** null = 읽어 오는 중 */
+  const [items, setItems] = useState<RentalItem[] | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    fetchRentalItems().then((loaded) => alive && setItems(loaded ?? RENTAL_ITEMS));
+    return () => {
+      alive = false;
+    };
+  }, []);
+  const shown = items ?? RENTAL_ITEMS;
 
   function choose(key: string, piece: RentalPiece, size: RentalSize) {
     setPick((p) => {
@@ -61,15 +74,15 @@ export function RentalOptions() {
     });
   }
 
-  const active = activeBlocks(pick);
+  const active = activeBlocks(shown, pick);
   // 고른 것이 바뀌면 달력을 그 첫 대여 불가 달로 다시 연다(key 로 새로 만든다)
   const calendarKey = pick ? `${pick.key}-${pick.TOP}-${pick.BOTTOM}` : "none";
 
   return (
     <div className="mt-8 grid gap-10 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:gap-10">
       <ul className="grid grid-cols-2 gap-3 md:gap-4">
-        {RENTAL_ITEMS.map((item) => (
-          <SuitCard key={item.key} item={item} pick={pick?.key === item.key ? pick : null} onChoose={choose} />
+        {shown.map((item) => (
+          <SuitCard key={item.key} item={item} loading={items === null} pick={pick?.key === item.key ? pick : null} onChoose={choose} />
         ))}
       </ul>
 
@@ -107,7 +120,7 @@ export function RentalOptions() {
   );
 }
 
-function SuitCard({ item, pick, onChoose }: { item: RentalItem; pick: Selection | null; onChoose: (key: string, piece: RentalPiece, size: RentalSize) => void }) {
+function SuitCard({ item, loading, pick, onChoose }: { item: RentalItem; loading: boolean; pick: Selection | null; onChoose: (key: string, piece: RentalPiece, size: RentalSize) => void }) {
   const name = itemName(item);
   const chosen = !!pick;
   return (
@@ -116,6 +129,8 @@ function SuitCard({ item, pick, onChoose }: { item: RentalItem; pick: Selection 
         {item.image ? (
           /* eslint-disable-next-line @next/next/no-img-element */
           <img src={item.image} alt={item.name ?? ""} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+        ) : loading ? (
+          <div aria-hidden="true" className="absolute inset-0 animate-pulse bg-[radial-gradient(ellipse_at_center,#3a1414_0%,#1f0a0a_70%)]" />
         ) : (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[radial-gradient(ellipse_at_center,#5a1a1a_0%,#2a0d0d_70%)]">
             {/* eslint-disable-next-line @next/next/no-img-element */}

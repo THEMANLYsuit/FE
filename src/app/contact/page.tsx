@@ -1,4 +1,4 @@
-import { ArrowRight, ChatCircle, Plus } from "@phosphor-icons/react/dist/ssr";
+import { ArrowRight, ChatCircle } from "@phosphor-icons/react/dist/ssr";
 import type { Metadata } from "next";
 
 import { Footer } from "@/components/layout/Footer";
@@ -8,6 +8,7 @@ import {
   NAVER_BOOKING,
   READY_TO_WEAR_URL,
 } from "@/data/business";
+import { FaqList } from "@/components/contact/FaqList";
 import { FAQ } from "@/data/faq";
 
 export const metadata: Metadata = {
@@ -126,51 +127,8 @@ export default function Page() {
             </li>
           </ul>
 
-          {/* 자주 묻는 질문 */}
-          {FAQ.map((group, gi) => (
-            <section
-              key={group.title}
-              aria-labelledby={`faq-${gi}`}
-              className="mt-16 md:mt-20"
-            >
-              <h2
-                id={`faq-${gi}`}
-                className="text-primary text-lg font-bold md:text-xl"
-              >
-                {gi + 1}. {group.title}
-              </h2>
-              <div className="mt-5 flex flex-col gap-3 break-keep">
-                {group.items.map((item) => (
-                  <details
-                    key={item.q}
-                    name="faq"
-                    className="group ease-fluid rounded-[22px] border border-[#46413b] bg-gradient-to-b from-[#24221f] to-[#1a1816] transition-colors duration-300 open:border-[#5b5853] open:from-[#2a2724] open:to-[#1d1b18]"
-                  >
-                    <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 px-4 py-2.5 md:px-5 [&::-webkit-details-marker]:hidden">
-                      <span
-                        aria-hidden="true"
-                        className="font-display text-primary text-lg leading-none font-semibold"
-                      >
-                        Q
-                      </span>
-                      <span className="text-primary flex-1 text-sm font-medium">
-                        {item.q}
-                      </span>
-                      <Plus
-                        size={14}
-                        weight="bold"
-                        aria-hidden="true"
-                        className="ease-fluid text-muted shrink-0 transition-transform duration-300 group-open:rotate-45"
-                      />
-                    </summary>
-                    <p className="text-accent px-4 pt-1 pb-5 pl-[2.6rem] text-[13px] leading-relaxed md:px-5 md:pl-[2.85rem]">
-                      {item.a}
-                    </p>
-                  </details>
-                ))}
-              </div>
-            </section>
-          ))}
+          {/* 자주 묻는 질문 — 레오네 관리자 › 더맨리 에서 고친 것을 브라우저가 읽어 바꿔 그린다 */}
+          <FaqList initial={FAQ} />
         </div>
       </main>
       <Footer />
