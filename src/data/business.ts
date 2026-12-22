@@ -31,8 +31,6 @@ export const KAKAO_CHANNEL = {
 export const SHOP = {
   openDays: "월 · 화 · 수 · 토 · 일",
   closedDays: "목 · 금 휴무",
-  /** 한 줄 — 푸터 · 예약 안내 */
-  hours: "평일 10:00 – 19:00 · 주말 12:00 – 21:00",
   weekdayHours: "평일 10:00 – 19:00",
   weekendHours: "주말 12:00 – 21:00",
   breakTime: "브레이크 타임 16:00 – 17:00 (평일 · 주말 동일)",
@@ -54,6 +52,54 @@ export const NAVER_BOOKING = {
 
 /** 햄버거 메뉴의 «기성복» — 같은 회사의 기성복 몰(레오네페리토)로 새 창 */
 export const READY_TO_WEAR_URL = "https://leoneferito.kr/";
+
+/**
+ * 레오네 관리자 › THE MANLY › 매장 · 사업자 정보 에서 고치는 것들(레오네 서버 V56, 2026-12-22).
+ * 여기 값은 빌드 때 그리는 기본값이고, 화면은 브라우저가 서버에서 읽어 바꿔 그린다(components/shop/ShopInfo).
+ */
+export interface ShopInfo {
+  companyName: string;
+  representative: string;
+  registrationNumber: string;
+  mailOrderNumber: string;
+  address: string;
+  phone: string;
+  email: string;
+  privacyOfficer: string;
+  hosting: string;
+  openDays: string;
+  closedDays: string;
+  weekdayHours: string;
+  weekendHours: string;
+  breakTime: string | null;
+  mapUrl: string;
+  bookingConsultationUrl: string;
+  bookingRentalUrl: string;
+  kakaoChatUrl: string;
+  kakaoFriendUrl: string;
+}
+
+export const SHOP_INFO: ShopInfo = {
+  companyName: BUSINESS.companyName,
+  representative: BUSINESS.representative,
+  registrationNumber: BUSINESS.registrationNumber,
+  mailOrderNumber: BUSINESS.mailOrderNumber,
+  address: BUSINESS.address,
+  phone: BUSINESS.phone,
+  email: BUSINESS.email,
+  privacyOfficer: BUSINESS.privacyOfficer,
+  hosting: BUSINESS.hosting,
+  openDays: SHOP.openDays,
+  closedDays: SHOP.closedDays,
+  weekdayHours: SHOP.weekdayHours,
+  weekendHours: SHOP.weekendHours,
+  breakTime: SHOP.breakTime,
+  mapUrl: SHOP.mapUrl,
+  bookingConsultationUrl: NAVER_BOOKING.consultation,
+  bookingRentalUrl: NAVER_BOOKING.rental,
+  kakaoChatUrl: KAKAO_CHANNEL.chat,
+  kakaoFriendUrl: KAKAO_CHANNEL.friend,
+};
 
 export const SNS = {
   instagram: "https://www.instagram.com/leoneferito_/",

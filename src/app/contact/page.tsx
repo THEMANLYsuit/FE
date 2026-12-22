@@ -3,12 +3,9 @@ import type { Metadata } from "next";
 
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
-import {
-  KAKAO_CHANNEL,
-  NAVER_BOOKING,
-  READY_TO_WEAR_URL,
-} from "@/data/business";
 import { FaqList } from "@/components/contact/FaqList";
+import { ShopLink } from "@/components/shop/ShopInfo";
+import { READY_TO_WEAR_URL } from "@/data/business";
 import { FAQ } from "@/data/faq";
 
 export const metadata: Metadata = {
@@ -49,10 +46,8 @@ export default function Page() {
           <ul className="mt-10 grid gap-4 break-keep md:grid-cols-3 md:gap-5">
             {/* 1. 네이버 상담 예약 */}
             <li className="min-w-0">
-              <a
-                href={NAVER_BOOKING.consultation}
-                target="_blank"
-                rel="noopener noreferrer"
+              <ShopLink
+                to="bookingConsultationUrl"
                 className="group ease-fluid flex h-full min-h-[176px] flex-col items-center justify-center gap-4 rounded-[14px] border border-[#c9a86a] bg-[#141210] px-6 py-8 text-center shadow-[inset_0_0_0_3px_#0f0e0d,inset_0_0_0_4px_rgba(201,168,106,0.35)] transition-colors duration-300 hover:bg-[#1c1915]"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -73,7 +68,7 @@ export default function Page() {
                   />
                 </span>
                 <span className="sr-only">(네이버 예약, 새 창)</span>
-              </a>
+              </ShopLink>
             </li>
 
             {/* 2. 카카오톡 채널 */}
@@ -81,23 +76,19 @@ export default function Page() {
               <p className="text-secondary text-xs leading-relaxed">
                 카카오톡 채널 1:1 채팅으로 바로 문의하실 수 있습니다.
               </p>
-              <a
-                href={KAKAO_CHANNEL.chat}
-                target="_blank"
-                rel="noopener noreferrer"
+              <ShopLink
+                to="kakaoChatUrl"
                 className="inline-flex min-h-11 w-full max-w-[240px] items-center justify-center gap-2 rounded-[10px] bg-[#FEE500] px-5 text-sm font-bold text-[#191919] transition-[filter] duration-200 hover:brightness-95"
               >
                 <ChatCircle size={16} weight="fill" aria-hidden="true" />
                 카카오톡으로 문의하기
-              </a>
-              <a
-                href={KAKAO_CHANNEL.friend}
-                target="_blank"
-                rel="noopener noreferrer"
+              </ShopLink>
+              <ShopLink
+                to="kakaoFriendUrl"
                 className="text-muted hover:text-accent text-xs underline-offset-4 hover:underline"
               >
                 채널 추가하고 소식 받기
-              </a>
+              </ShopLink>
             </li>
 
             {/* 3. 기성복 — 레오네페리토 */}

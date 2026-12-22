@@ -3,8 +3,8 @@ import type { Metadata } from "next";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { RentalBookButton, RentalCalendar } from "@/components/rental/RentalCalendar";
+import { RentalBookingNote, RentalNotices, RentalSteps } from "@/components/rental/RentalGuide";
 import { RentalOptions } from "@/components/rental/RentalOptions";
-import { RENTAL_STEPS } from "@/data/rental";
 
 export const metadata: Metadata = { title: "수트 렌탈", robots: { index: false, follow: false } };
 
@@ -15,6 +15,7 @@ export const metadata: Metadata = { title: "수트 렌탈", robots: { index: fal
  *
  * 예약은 네이버 예약으로 받는다(고객 결정) — 사이트의 렌탈 신청 서버(V15)는 쓰지 않고 남겨 둔다.
  * 달력은 일정을 가늠해 보는 도구다(lib/rentalSchedule).
+ * 안내 글 · 순서 · 예약 안내 한 줄은 관리자가 고친다(components/rental/RentalGuide).
  */
 export default function Page() {
   return (
@@ -35,24 +36,7 @@ export default function Page() {
               1. 수트 렌탈 안내
             </h2>
             <div className="text-secondary mt-6 flex flex-col gap-5 text-[15px] leading-relaxed md:text-base">
-              <p>
-                <b className="text-primary font-bold">렌탈 제품 픽업 최소 5일 이전에 반드시 매장에 방문</b>하셔서, 채촌 후 렌탈 제품의 기장 수정과 렌탈 제품
-                확인을 진행하세요.
-              </p>
-              <p>
-                <b className="text-primary font-bold">렌탈 제품 픽업 및 반납 방식</b>은 3가지입니다.
-                <br />
-                매장 방문 픽업 / 택배 수령 및 택배 반납 / 퀵 수령 및 퀵 반납
-              </p>
-              <p>
-                <b className="text-primary font-bold">렌탈 제품은 픽업일 익일까지 진행</b>되며, <b className="text-primary font-bold">1일 연장시 1만원 추가비용</b>이
-                발생합니다.
-                <br />
-                <span className="text-muted">
-                  (EX : 토요일 픽업 ~ 일요일 반납 → 추가 비용 없음 / 토요일 픽업 ~ 월요일 반납 → 추가비용 1만원 발생)
-                </span>
-              </p>
-              <p>이 점 참고하여 렌탈 일정을 확정하시길 권장드립니다.</p>
+              <RentalNotices />
             </div>
           </section>
 
@@ -65,17 +49,7 @@ export default function Page() {
               {/* 왼쪽 — 순서 */}
               <div className="md:border-r md:border-dashed md:border-[#46413b] md:pr-12">
                 <h3 className="text-primary text-sm font-bold">더맨리의 렌탈 수트 순서</h3>
-                <ol className="mt-8 flex flex-col items-center">
-                  {RENTAL_STEPS.map((step, i) => (
-                    <li key={step.title} className="flex flex-col items-center text-center">
-                      {i > 0 && <span aria-hidden="true" className="h-6 w-px bg-[#5b5853]" />}
-                      <span className="rounded-full bg-[#3b342a] px-6 py-2 text-[13px] leading-snug font-bold whitespace-pre-line text-[#efe3c8]">
-                        {step.title}
-                      </span>
-                      {step.body && <p className="text-muted mt-2 max-w-[330px] text-xs leading-relaxed break-keep">{step.body}</p>}
-                    </li>
-                  ))}
-                </ol>
+                <RentalSteps />
               </div>
 
               {/* 오른쪽 — 달력 */}
@@ -98,7 +72,7 @@ export default function Page() {
 
           {/* 예약 — 네이버 예약 */}
           <div className="mt-16 flex flex-col items-center gap-5 text-center md:mt-20">
-            <p className="text-secondary text-sm">반드시 수트 픽업일이 아닌, 매장 방문 날짜를 선택해서 예약해주세요.</p>
+            <RentalBookingNote />
             <RentalBookButton />
           </div>
         </div>

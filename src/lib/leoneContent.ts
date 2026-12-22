@@ -1,11 +1,12 @@
+import { SHOP_INFO, type ShopInfo } from "@/data/business";
 import type { FaqGroup } from "@/data/faq";
-import { RENTAL_SIZES, type RentalBlock, type RentalItem } from "@/data/rental";
+import { RENTAL_SIZES, type RentalBlock, type RentalGuide, type RentalItem } from "@/data/rental";
 
 /**
- * 렌탈 수트 · 자주 묻는 질문을 레오네 서버에서 읽는다 (2026-12-11 고객 요청 «관리자 페이지»).
+ * 렌탈 수트 · 자주 묻는 질문 · 매장 정보 · 렌탈 안내를 레오네 서버에서 읽는다 (2026-12-11 고객 요청 «관리자 페이지»).
  *
- * 더맨리 서버는 아직 띄우지 않아서, 운영 중인 레오네 서버가 두 문서를 맡고 레오네 관리자 › 더맨리 에서 고친다
- * (레오네 서버 V55 · GET /api/themanly/rental · /api/themanly/faq — 로그인 없이, 어느 도메인에서나).
+ * 더맨리 서버는 아직 띄우지 않아서, 운영 중인 레오네 서버가 문서들을 맡고 레오네 관리자 › 더맨리 에서 고친다
+ * (레오네 서버 V55 · V56 · GET /api/themanly/rental · faq · shop · guide — 로그인 없이, 어느 도메인에서나).
  * 화면은 빌드 때 data/ 의 내용으로 먼저 그려지고, 브라우저가 읽어 오면 바꿔 그린다.
  * 서버가 안 되거나 모양이 이상하면 null — 화면은 data/ 그대로 둔다.
  */
@@ -80,4 +81,45 @@ export async function fetchFaqGroups(): Promise<FaqGroup[] | null> {
     })
     .filter((g) => g.title && g.items.length > 0);
   return groups;
+}
+
+const text = (v: unknown) =>
+  typeof v === "string" && v.trim() ? v.trim() : null;
+
+/** 매장 정보 — 빠지거나 이상한 칸은 기본값(data/business). 브레이크 타임만 없을 수 있다 */
+export async function fetchShopInfo(): Promise<ShopInfo | null> {
+  const doc = (await getJson("/api/themanly/shop")) as {
+    shop?: unknown;
+  } | null;
+  if (!doc?.shop || typeof doc.shop !== "object") return null;
+  const raw = doc.shop as Record<string, unknown>;
+  const info: ShopInfo = { ...SHOP_INFO, breakTime: text(raw.breakTime) };
+  for (const key of Object.keys(SHOP_INFO) as (keyof ShopInfo)[]) {
+    if (key === "breakTime") continue;
+    const value = text(raw[key]);
+    if (!value) continue;
+    if (key.endsWith("Url") && !value.startsWith("https://")) continue;
+    info[key] = value;
+  }
+  return info;
+}
+
+export async function fetchRentalGuide(): Promise<RentalGuide | null> {
+  const doc = (await getJson("/api/themanly/guide")) as {
+    guide?: unknown;
+  } | null;
+  const raw = (doc?.guide ?? {}) as {
+    notices?: unknown;
+    steps?: unknown;
+    bookingNote?: unknown;
+  };
+  if (!Array.isArray(raw.notices) || !Array.isArray(raw.steps)) return null;
+  return {
+    notices: raw.notices.map(text).filter((n) => n !== null),
+    steps: raw.steps.flatMap((s: { title?: unknown; body?: unknown } | null) => {
+      const title = text(s?.title);
+      return title ? [{ title, body: text(s?.body) }] : [];
+    }),
+    bookingNote: text(raw.bookingNote),
+  };
 }

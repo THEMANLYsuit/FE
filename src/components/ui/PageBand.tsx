@@ -1,5 +1,7 @@
+import type { ReactNode } from "react";
+
 /** 내용 페이지의 제목 띠. 헤더가 고정(fixed)이라 위쪽에 헤더 높이만큼 여백을 둔다. */
-export function PageBand({ eyebrow, title, description }: { eyebrow: string; title: string; description?: string }) {
+export function PageBand({ eyebrow, title, description }: { eyebrow: string; title: string; description?: ReactNode }) {
   return (
     <div className="bg-band border-subtle border-b pt-16 md:pt-20">
       <div className="mx-auto max-w-[1320px] px-5 py-14 md:px-15 md:py-20">

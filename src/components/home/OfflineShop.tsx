@@ -2,7 +2,7 @@ import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 
 import { GOLD_PILL } from "@/components/home/ProcessPromo";
 import { DropSection } from "@/components/home/Snap";
-import { SHOP } from "@/data/business";
+import { ShopAddress, ShopHours, ShopLink } from "@/components/shop/ShopInfo";
 import { SHOP_PHOTO } from "@/data/story";
 import type { BusinessInfo } from "@/lib/business";
 import { dropAt } from "@/lib/drop";
@@ -12,7 +12,7 @@ import { dropAt } from "@/lib/drop";
  *
  * 레오네페리토 메인의 OFFLINE SHOP 구성 그대로다: 왼쪽 사진 위 왼쪽 아래에 «OFFLINE SHOP», 오른쪽 위에 상호,
  * 사진 아랫선에 맞춰 주소 · 운영시간과 «지도보기». 각진 사진(둥글리지 않는다)도 같다. 같은 매장이라 지도도 같은 링크다.
- * 주소는 관리자 › 사업자 정보 값(빌드 때 받는다), 운영시간은 예약 규칙과 같은 SHOP.
+ * 주소 · 운영시간 · 지도 주소는 레오네 관리자 › THE MANLY › 매장 · 사업자 정보 에서 고친다(components/shop/ShopInfo).
  */
 export function OfflineShop({ business }: { business: BusinessInfo }) {
   return (
@@ -37,25 +37,21 @@ export function OfflineShop({ business }: { business: BusinessInfo }) {
             <dl className="flex flex-col gap-9">
               <div style={dropAt(2)} className="drop">
                 <dt className="text-sm font-semibold text-white">주소</dt>
-                <dd className="mt-2 text-sm leading-relaxed text-white/75">{business.address}</dd>
+                <dd className="mt-2 text-sm leading-relaxed text-white/75"><ShopAddress business={business} /></dd>
               </div>
               <div style={dropAt(3)} className="drop">
                 <dt className="text-sm font-semibold text-white">운영시간</dt>
                 <dd className="mt-2 flex flex-col gap-1 text-sm leading-relaxed text-white/75">
-                  <span>운영일 : {SHOP.openDays}</span>
-                  <span>휴무일 : {SHOP.closedDays}</span>
-                  <span>{SHOP.weekdayHours}</span>
-                  <span>{SHOP.weekendHours}</span>
-                  <span>{SHOP.breakTime}</span>
+                  <ShopHours />
                 </dd>
               </div>
             </dl>
             <div style={dropAt(4)} className="drop">
-              <a href={SHOP.mapUrl} target="_blank" rel="noopener noreferrer" className={GOLD_PILL}>
+              <ShopLink to="mapUrl" className={GOLD_PILL}>
                 지도보기
                 <ArrowRight size={14} weight="regular" aria-hidden="true" className="ease-fluid transition-transform duration-300 group-hover:translate-x-0.5" />
                 <span className="sr-only">(네이버 지도에서 매장 위치, 새 창)</span>
-              </a>
+              </ShopLink>
             </div>
           </div>
         </div>

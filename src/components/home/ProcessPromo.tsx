@@ -1,7 +1,7 @@
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import type { CSSProperties } from "react";
 import { DropSection } from "@/components/home/Snap";
-import { NAVER_BOOKING } from "@/data/business";
+import { ShopLink } from "@/components/shop/ShopInfo";
 import { PROCESS_PROMO } from "@/data/story";
 import { dropAt } from "@/lib/drop";
 
@@ -95,16 +95,14 @@ export function ProcessPromo() {
 
         <div style={dropAt(after + 2)} className="drop mt-[calc(20px_+_12*var(--k))] md:mt-[calc(20px_+_20*var(--k))]">
           {/* 시안의 큰 알약 — GOLD_PILL 과 색 · 움직임은 같고 크기만 크다(클래스를 덧붙이면 h-11 · h-12 가 부딪혀 따로 적는다) */}
-          <a
-            href={NAVER_BOOKING.consultation}
-            target="_blank"
-            rel="noopener noreferrer"
+          <ShopLink
+            to="bookingConsultationUrl"
             className="group ease-fluid inline-flex h-12 min-w-[13.5rem] items-center justify-center gap-3 rounded-full bg-[#E0C486] px-8 text-base font-semibold leading-none text-[#1A1A1A] transition-[filter,transform] duration-300 hover:brightness-105 active:scale-[0.98] "
           >
             예약하기
             <ArrowRight size={20} weight="regular" aria-hidden="true" className="ease-fluid transition-transform duration-300 group-hover:translate-x-0.5" />
             <span className="sr-only">(네이버 예약, 새 창)</span>
-          </a>
+          </ShopLink>
         </div>
       </div>
     </DropSection>

@@ -12,7 +12,7 @@ import { API_CONNECTED, FETCH_BASE } from "@/lib/site";
  * 이 파일은 서버 컴포넌트(빌드)에서만 쓴다.
  */
 
-export type BusinessInfo = typeof BUSINESS;
+export type BusinessInfo = { [K in keyof typeof BUSINESS]: string };
 
 type ServerBusiness = Omit<BusinessInfo, "brand" | "brandKo">;
 

@@ -3,7 +3,7 @@
 import { ArrowRight, CaretLeft, CaretRight } from "@phosphor-icons/react/dist/ssr";
 import { useMemo, useState, useSyncExternalStore } from "react";
 
-import { NAVER_BOOKING } from "@/data/business";
+import { ShopLink } from "@/components/shop/ShopInfo";
 import {
   REPAIR_DAYS,
   addDays,
@@ -239,14 +239,12 @@ export function CalendarShell({ children, ...rest }: { children: React.ReactNode
 /** 페이지 아래 «예약하기» — 네이버 예약 «렌탈 제품 예약 시스템» 으로 새 창 */
 export function RentalBookButton() {
   return (
-    <a
-      href={NAVER_BOOKING.rental}
-      target="_blank"
-      rel="noopener noreferrer"
+    <ShopLink
+      to="bookingRentalUrl"
       className="group ease-fluid inline-flex min-h-12 items-center gap-3 rounded-full bg-[#d9c08f] px-9 text-sm font-medium text-[#141210] transition-colors duration-300 hover:bg-[#e6d0a4]"
     >
       예약하기
       <ArrowRight size={16} weight="bold" aria-hidden="true" className="ease-fluid transition-transform duration-300 group-hover:translate-x-1" />
-    </a>
+    </ShopLink>
   );
 }
