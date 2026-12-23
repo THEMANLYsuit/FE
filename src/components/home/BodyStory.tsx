@@ -3,6 +3,7 @@
 import { useRef } from "react";
 
 import { BODY_STORY } from "@/data/story";
+import { useLoadedHome } from "@/lib/liveDoc";
 import { useReducedMotion, useScrollStep } from "@/lib/useScroll";
 
 /**
@@ -21,20 +22,27 @@ import { useReducedMotion, useScrollStep } from "@/lib/useScroll";
  * 바탕은 사진 배경색(#090909)과 같게 — 화면 비율이 달라 사진 둘레가 남아도 경계가 보이지 않는다.
  */
 
-const SCENES = 4;
+/** 장면 번호는 위 목록 그대로. 관리자가 화살표를 끄면 ①(화살표)을 건너뛴다 — 똑같은 화면이 두 번 나오지 않게 */
+const SCENES = [0, 1, 2, 3];
+const SCENES_NO_ARROWS = [0, 2, 3];
 
 export function BodyStory() {
   const stage = useRef<HTMLElement>(null);
-  const step = useScrollStep(stage, (p) => Math.min(SCENES - 1, Math.floor(p * SCENES)));
+  // 사진은 레오네 관리자 › THE MANLY › 메인 사진 · 영상 에서 바꿀 수 있다(2026-12-23). 비어 있으면 기본 사진
+  const home = useLoadedHome();
+  const bodies = home?.bodiesImage;
+  const suits = home?.suitsImage;
+  const scenes = home?.bodyArrows === false ? SCENES_NO_ARROWS : SCENES;
+  const step = useScrollStep(stage, (p) => scenes[Math.min(scenes.length - 1, Math.floor(p * scenes.length))]);
   const reduced = useReducedMotion();
   const fade = reduced ? "" : "ease-fluid transition-opacity duration-700";
 
   const fit = step >= 2;
   return (
-    <section ref={stage} id="body-story" aria-label="체형과 맞춤" className="relative" style={{ height: `${SCENES * 100}dvh` }}>
+    <section ref={stage} id="body-story" aria-label="체형과 맞춤" className="relative" style={{ height: `${scenes.length * 100}dvh` }}>
       {/* 장면마다 한 화면 높이 간격의 붙는 표지 — 휠 한 번에 한 장면 */}
-      {Array.from({ length: SCENES }, (_, i) => (
-        <span key={i} aria-hidden="true" className="absolute inset-x-0 h-px snap-start" style={{ top: `${i * 100}dvh` }} />
+      {scenes.map((scene, i) => (
+        <span key={scene} aria-hidden="true" className="absolute inset-x-0 h-px snap-start" style={{ top: `${i * 100}dvh` }} />
       ))}
       <div className="sticky top-0 flex h-[100dvh] flex-col items-center overflow-hidden bg-[#090909]">
         {/* 제목 — 두 장씩 같은 제목. 바뀔 때 겹쳐 옅어진다 */}
@@ -50,12 +58,12 @@ export function BodyStory() {
         {/* 사진 두 장(체형 · 수트)이 같은 자리에 겹쳐 있다 */}
         {/* 사진은 이미 세 사람만 남게 잘려 있어 폰에서도 화면 폭 그대로. PC 는 화면 높이를 채우도록 넓게 둔다 */}
         <div className="relative mt-6 w-full max-w-[1600px] flex-1">
-          <Photo src={BODY_STORY.bodies.image} alt={BODY_STORY.bodies.alt} hint="세 체형 사진 (상의 탈의, 가로 한 장)" className={`${fade} ${fit ? "opacity-0" : "opacity-100"}`} />
+          <Photo src={bodies ?? BODY_STORY.bodies.image} alt={bodies ? "맞춤 수트를 입기 전의 여러 체형" : BODY_STORY.bodies.alt} hint="세 체형 사진 (상의 탈의, 가로 한 장)" className={`${fade} ${fit ? "opacity-0" : "opacity-100"}`} />
           <Arrows center={!BODY_STORY.centerBodyPending} className={`${fade} ${step === 1 ? "opacity-100" : "opacity-0"}`} />
           <Arrows center={!BODY_STORY.centerBodyPending} mobile className={`${fade} ${step === 1 ? "opacity-100" : "opacity-0"}`} />
           <Photo
-            src={BODY_STORY.suits.image}
-            alt={BODY_STORY.suits.alt}
+            src={suits ?? BODY_STORY.suits.image}
+            alt={suits ? "체형에 맞춘 수트를 입은 모습" : BODY_STORY.suits.alt}
             hint="같은 세 사람의 맞춤 수트 사진 (가로 한 장)"
             className={`${fade} ${step === 2 ? "opacity-100" : step === 3 ? "opacity-25" : "opacity-0"}`}
           />

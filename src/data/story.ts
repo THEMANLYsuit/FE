@@ -136,6 +136,18 @@ export const CLOSER: CloserItem[] = [
   },
 ];
 
+/** 관리자가 넣은 메인 사진 · 영상(레오네 서버 V57). null 인 칸은 아래 기본값을 그린다 */
+export interface HomeMedia {
+  /** 올린 파일, 또는 유튜브 · 비메오 · mp4/webm 주소 */
+  heroVideo: string | null;
+  heroImage: string | null;
+  bodiesImage: string | null;
+  suitsImage: string | null;
+  /** 체형 사진 위 빨간 화살표 — 기본 사진에 맞춘 자리라, 사진을 바꾸면 끌 수 있다 */
+  bodyArrows: boolean;
+  shopImage: string | null;
+}
+
 /**
  * 메인 — 2026-11-02 디자이너 시안(뎁스 얇은 더맨리).
  *

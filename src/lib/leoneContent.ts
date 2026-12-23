@@ -1,12 +1,13 @@
 import { SHOP_INFO, type ShopInfo } from "@/data/business";
 import type { FaqGroup } from "@/data/faq";
+import type { HomeMedia } from "@/data/story";
 import { RENTAL_SIZES, type RentalBlock, type RentalGuide, type RentalItem, type RentalSize } from "@/data/rental";
 
 /**
- * 렌탈 수트 · 자주 묻는 질문 · 매장 정보 · 렌탈 안내를 레오네 서버에서 읽는다 (2026-12-11 고객 요청 «관리자 페이지»).
+ * 렌탈 수트 · 자주 묻는 질문 · 매장 정보 · 렌탈 안내 · 메인 사진과 영상을 레오네 서버에서 읽는다 (2026-12-11 고객 요청 «관리자 페이지»).
  *
  * 더맨리 서버는 아직 띄우지 않아서, 운영 중인 레오네 서버가 문서들을 맡고 레오네 관리자 › 더맨리 에서 고친다
- * (레오네 서버 V55 · V56 · GET /api/themanly/rental · faq · shop · guide — 로그인 없이, 어느 도메인에서나).
+ * (레오네 서버 V55 · V56 · V57 · GET /api/themanly/rental · faq · shop · guide · home — 로그인 없이, 어느 도메인에서나).
  * 화면은 빌드 때 data/ 의 내용으로 먼저 그려지고, 브라우저가 읽어 오면 바꿔 그린다.
  * 서버가 안 되거나 모양이 이상하면 null — 화면은 data/ 그대로 둔다.
  */
@@ -136,5 +137,26 @@ export async function fetchRentalGuide(): Promise<RentalGuide | null> {
       return title ? [{ title, body: text(s?.body) }] : [];
     }),
     bookingNote: text(raw.bookingNote),
+  };
+}
+
+/** 메인 사진 · 영상 — 빈 칸은 null(화면이 data/story 의 기본 사진을 그린다) */
+export async function fetchHomeMedia(): Promise<HomeMedia | null> {
+  const doc = (await getJson("/api/themanly/home")) as {
+    home?: unknown;
+  } | null;
+  if (!doc?.home || typeof doc.home !== "object") return null;
+  const raw = doc.home as Record<string, unknown>;
+  const url = (key: string) => {
+    const value = absolute(text(raw[key]));
+    return value?.startsWith("https://") || value?.startsWith(`${LEONE_API}/`) ? value : null;
+  };
+  return {
+    heroVideo: url("heroVideo"),
+    heroImage: url("heroImage"),
+    bodiesImage: url("bodiesImage"),
+    suitsImage: url("suitsImage"),
+    bodyArrows: raw.bodyArrows !== false,
+    shopImage: url("shopImage"),
   };
 }

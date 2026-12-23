@@ -1,9 +1,9 @@
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 
 import { GOLD_PILL } from "@/components/home/ProcessPromo";
+import { ShopPhoto } from "@/components/home/ShopPhoto";
 import { DropSection } from "@/components/home/Snap";
 import { ShopAddress, ShopHours, ShopLink } from "@/components/shop/ShopInfo";
-import { SHOP_PHOTO } from "@/data/story";
 import type { BusinessInfo } from "@/lib/business";
 import { dropAt } from "@/lib/drop";
 
@@ -19,10 +19,7 @@ export function OfflineShop({ business }: { business: BusinessInfo }) {
     <DropSection id="offline-shop" label="오프라인 매장" className="flex items-center bg-black">
       <div className="mx-auto grid w-full max-w-[1320px] gap-0 px-5 py-24 md:grid-cols-[minmax(0,11fr)_minmax(0,14fr)] md:px-15 md:py-20">
         <div style={dropAt(0)} className="drop relative aspect-[4/3] overflow-hidden bg-[radial-gradient(ellipse_at_50%_40%,#6E1420_0%,#3A0A12_60%,#140608_100%)] md:aspect-auto md:min-h-[min(520px,calc(100dvh-10rem))]">
-          {SHOP_PHOTO.image && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={SHOP_PHOTO.image} alt={SHOP_PHOTO.alt} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
-          )}
+          <ShopPhoto />
           <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,rgba(0,0,0,0.75)_0%,rgba(0,0,0,0.15)_52%,rgba(0,0,0,0)_100%)]" />
           <h2 className="font-display pointer-events-none absolute bottom-7 left-7 text-3xl tracking-[0.04em] text-white md:bottom-12 md:left-12 md:text-4xl">
             OFFLINE SHOP
