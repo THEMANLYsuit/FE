@@ -33,7 +33,7 @@ export const RENTAL_GUIDE: RentalGuide = {
   bookingNote: "반드시 수트 픽업일이 아닌, 매장 방문 날짜를 선택해서 예약해주세요.",
 };
 
-/** 상의 · 하의 사이즈 — 모든 렌탈 수트가 같다(2026-11-30 시안) */
+/** 상의 · 하의 사이즈 전부 — 수트마다 있는 것이 달라 관리자가 고른다(2026-12-23). 여기 순서대로 보인다 */
 export const RENTAL_SIZES = ["S", "M", "L", "XL", "2XL", "3XL"] as const;
 export type RentalSize = (typeof RENTAL_SIZES)[number];
 export type RentalPiece = "TOP" | "BOTTOM";
@@ -54,6 +54,12 @@ export interface RentalItem {
   /** 제품명 — 달력 아래 «(제품명) 상의 S 사이즈는 …» 에 쓴다. 없으면 «N번 수트» */
   name: string | null;
   blocks: RentalBlock[];
+  /** 이 수트에 있는 사이즈. 빈 목록이면 그 조각은 빌려주지 않는다 */
+  sizes: Record<RentalPiece, RentalSize[]>;
+  /** 수트를 누르면 나오는 상세 — 구성제품 · 제품 설명 · 상세 사진(누르면 크게). 없으면 그 칸을 그리지 않는다 */
+  composition: string | null;
+  description: string | null;
+  photos: string[];
 }
 
 /**
@@ -66,4 +72,8 @@ export const RENTAL_ITEMS: RentalItem[] = Array.from({ length: 8 }, (_, i) => ({
   image: null,
   name: null,
   blocks: [],
+  sizes: { TOP: [...RENTAL_SIZES], BOTTOM: [...RENTAL_SIZES] },
+  composition: null,
+  description: null,
+  photos: [],
 }));

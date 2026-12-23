@@ -1,6 +1,6 @@
 import { SHOP_INFO, type ShopInfo } from "@/data/business";
 import type { FaqGroup } from "@/data/faq";
-import { RENTAL_SIZES, type RentalBlock, type RentalGuide, type RentalItem } from "@/data/rental";
+import { RENTAL_SIZES, type RentalBlock, type RentalGuide, type RentalItem, type RentalSize } from "@/data/rental";
 
 /**
  * 렌탈 수트 · 자주 묻는 질문 · 매장 정보 · 렌탈 안내를 레오네 서버에서 읽는다 (2026-12-11 고객 요청 «관리자 페이지»).
@@ -42,6 +42,13 @@ const isBlock = (b: unknown): b is RentalBlock => {
 const absolute = (url: string | null) =>
   url && url.startsWith("/") ? `${LEONE_API}${url}` : url;
 
+/** 이 수트에 있는 사이즈 — 칸이 아예 없으면(서버가 예전 판) 전부 있는 것으로 본다 */
+const sizesOf = (raw: unknown): RentalSize[] =>
+  RENTAL_SIZES.filter((s) => !Array.isArray(raw) || raw.includes(s));
+
+const text = (v: unknown) =>
+  typeof v === "string" && v.trim() ? v.trim() : null;
+
 export async function fetchRentalItems(): Promise<RentalItem[] | null> {
   const doc = (await getJson("/api/themanly/rental")) as {
     items?: unknown;
@@ -52,6 +59,11 @@ export async function fetchRentalItems(): Promise<RentalItem[] | null> {
       name?: unknown;
       image?: unknown;
       blocks?: unknown;
+      topSizes?: unknown;
+      bottomSizes?: unknown;
+      composition?: unknown;
+      description?: unknown;
+      photos?: unknown;
     };
     return {
       key: String(i + 1),
@@ -59,6 +71,12 @@ export async function fetchRentalItems(): Promise<RentalItem[] | null> {
       image:
         typeof it.image === "string" && it.image ? absolute(it.image) : null,
       blocks: Array.isArray(it.blocks) ? it.blocks.filter(isBlock) : [],
+      sizes: { TOP: sizesOf(it.topSizes), BOTTOM: sizesOf(it.bottomSizes) },
+      composition: text(it.composition),
+      description: text(it.description),
+      photos: Array.isArray(it.photos)
+        ? it.photos.flatMap((p) => absolute(text(p)) ?? [])
+        : [],
     };
   });
 }
@@ -82,9 +100,6 @@ export async function fetchFaqGroups(): Promise<FaqGroup[] | null> {
     .filter((g) => g.title && g.items.length > 0);
   return groups;
 }
-
-const text = (v: unknown) =>
-  typeof v === "string" && v.trim() ? v.trim() : null;
 
 /** 매장 정보 — 빠지거나 이상한 칸은 기본값(data/business). 브레이크 타임만 없을 수 있다 */
 export async function fetchShopInfo(): Promise<ShopInfo | null> {
