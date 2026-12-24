@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
+import { ShopLink } from "@/components/shop/ShopInfo";
 import { PageBand } from "@/components/ui/PageBand";
 import { PROCESS } from "@/data/process";
 
@@ -30,9 +30,10 @@ export default function Page() {
             ))}
           </ol>
           <div className="border-subtle mt-4 border-t pt-10 text-center">
-            <Link href="/booking/" className="bg-accent text-on-accent hover:bg-accent-hover tracking-button ease-fluid inline-flex min-h-14 items-center rounded-full px-8 text-sm transition-colors duration-300">
+            <ShopLink to="bookingConsultationUrl" className="bg-accent text-on-accent hover:bg-accent-hover tracking-button ease-fluid inline-flex min-h-14 items-center rounded-full px-8 text-sm transition-colors duration-300">
               첫 상담 예약하기
-            </Link>
+              <span className="sr-only">(네이버 예약, 새 창)</span>
+            </ShopLink>
           </div>
         </div>
       </main>
