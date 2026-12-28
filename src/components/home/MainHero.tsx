@@ -4,19 +4,24 @@ import { CaretDown } from "@phosphor-icons/react/dist/ssr";
 
 import { MAIN_HERO } from "@/data/story";
 import { useLoadedHome } from "@/lib/liveDoc";
-import { useReducedMotion } from "@/lib/useScroll";
+import { usePortrait, useReducedMotion } from "@/lib/useScroll";
 import { videoSource, type VideoSource } from "@/lib/videoSource";
 
 /**
  * 메인 첫 화면 — 풀스크린 영상 하나(2026-11-02 디자이너 시안 "영상 삽입 예정") + 아래 가운데 스크롤 안내.
  * 영상 · 사진은 레오네 관리자 › THE MANLY › 메인 사진 · 영상 에서 넣는다(2026-12-23). 파일이나 유튜브 · 비메오 주소.
+ * 세로 화면에는 휴대폰용(2026-12-28)을 그린다 — 휴대폰용 영상 · 사진이 둘 다 비어 있으면 PC 용 그대로.
  * 영상은 소리 없이 반복. 움직임 줄임 설정이면 틀지 않고 사진만. 아직 못 읽었으면 검은 바탕, 읽었는데 둘 다 없으면 자리표시.
  */
 export function MainHero() {
   const reduced = useReducedMotion();
+  const portrait = usePortrait();
   const home = useLoadedHome();
-  const url = home?.heroVideo ?? MAIN_HERO.video;
-  const poster = home?.heroImage ?? MAIN_HERO.poster;
+  const pcPoster = home?.heroImage ?? MAIN_HERO.poster;
+  const mobile = portrait && !!(home?.heroVideoMobile || home?.heroImageMobile);
+  // 휴대폰용이 사진뿐이면 사진만 — PC 용 가로 영상을 그 위에 덮지 않는다
+  const url = mobile ? home.heroVideoMobile : (home?.heroVideo ?? MAIN_HERO.video);
+  const poster = mobile ? (home.heroImageMobile ?? pcPoster) : pcPoster;
   const video = url ? videoSource(url) : null;
   return (
     <section aria-label="THE MANLY" className="relative flex h-[100dvh] snap-start items-center justify-center overflow-hidden bg-black">

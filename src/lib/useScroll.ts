@@ -67,16 +67,22 @@ export function useScrollStep(ref: RefObject<HTMLElement | null>, map: (progress
   );
 }
 
-const REDUCED = "(prefers-reduced-motion: reduce)";
+const mediaHook = (query: string) => {
+  const subscribe = (cb: () => void) => {
+    const media = window.matchMedia(query);
+    media.addEventListener("change", cb);
+    return () => media.removeEventListener("change", cb);
+  };
+  return function useMedia(): boolean {
+    return useSyncExternalStore(
+      subscribe,
+      () => window.matchMedia(query).matches,
+      () => false,
+    );
+  };
+};
 
-export function useReducedMotion(): boolean {
-  return useSyncExternalStore(
-    (cb) => {
-      const media = window.matchMedia(REDUCED);
-      media.addEventListener("change", cb);
-      return () => media.removeEventListener("change", cb);
-    },
-    () => window.matchMedia(REDUCED).matches,
-    () => false,
-  );
-}
+export const useReducedMotion = mediaHook("(prefers-reduced-motion: reduce)");
+
+/** 세로로 긴 화면인가 — 휴대폰 · 세워 든 태블릿. 폭이 아니라 모양으로 가른다: 눕힌 휴대폰에는 가로 영상이 맞다 */
+export const usePortrait = mediaHook("(orientation: portrait)");

@@ -154,6 +154,8 @@ export async function fetchHomeMedia(): Promise<HomeMedia | null> {
   return {
     heroVideo: url("heroVideo"),
     heroImage: url("heroImage"),
+    heroVideoMobile: url("heroVideoMobile"),
+    heroImageMobile: url("heroImageMobile"),
     bodiesImage: url("bodiesImage"),
     suitsImage: url("suitsImage"),
     bodyArrows: raw.bodyArrows !== false,

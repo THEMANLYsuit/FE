@@ -141,6 +141,9 @@ export interface HomeMedia {
   /** 올린 파일, 또는 유튜브 · 비메오 · mp4/webm 주소 */
   heroVideo: string | null;
   heroImage: string | null;
+  /** 휴대폰(세로 화면)용 첫 화면 — 둘 다 null 이면 세로 화면도 위의 것을 그린다 */
+  heroVideoMobile: string | null;
+  heroImageMobile: string | null;
   bodiesImage: string | null;
   suitsImage: string | null;
   /** 체형 사진 위 빨간 화살표 — 기본 사진에 맞춘 자리라, 사진을 바꾸면 끌 수 있다 */
