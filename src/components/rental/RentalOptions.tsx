@@ -15,7 +15,8 @@ import { longDate, monthWeeks } from "@/lib/rentalSchedule";
  *   왼쪽  수트 사진 두 줄 격자. 마우스를 올리면 사진이 어두워지며 그 수트에 있는 상의 · 하의 사이즈가 보이고, 누르면 고른다
  *         (고른 사이즈는 흰 글자, 같은 줄 나머지는 회색). 폰은 마우스가 없어 사이즈 줄이 늘 보인다.
  *         사진 · 이름을 누르면 상세(구성제품 · 제품 설명 · 사진)가 나온다 — 2026-12-23 고객 시안. 데스크톱은 달력 위,
- *         폰은 누른 수트 바로 아랫줄. 상세 사진을 누르면 화면 가득(PhotoViewer).
+ *         폰은 누른 수트 바로 아랫줄. 상세 사진을 누르면 화면 가득(PhotoViewer) — 대표 사진부터 상세 사진까지 이어서 넘긴다.
+ *         상세 사진을 아직 안 올린 수트는 그 자리에 대표 사진이 나와 크게 볼 수 있다.
  *   오른쪽 달력이 스크롤을 따라다니며(sticky) 고른 수트 · 사이즈가 대여 불가한 날을 회색으로 칠하고, 아래에 기간을 글로 적는다.
  *         «선택 초기화» 도 같이 따라다닌다.
  *
@@ -37,6 +38,8 @@ const parse = (s: string) => {
   const [y, m, d] = s.split("-").map(Number);
   return new Date(y, m - 1, d);
 };
+/** 크게 볼 때 넘기는 사진 — 대표 사진이 맨 앞. 같은 파일을 상세에도 넣었으면 한 번만 */
+const viewerPhotos = (item: RentalItem) => [...new Set([item.image, ...item.photos])].filter((p): p is string => !!p);
 const itemName = (item: RentalItem) => item.name ?? `${Number(item.key)}번 수트`;
 
 /** "12월 23일 ~ 30일" · 달이 다르면 "12월 28일 ~ 1월 3일" */
@@ -90,7 +93,7 @@ export function RentalOptions() {
   // 폰(두 칸 격자) — 상세는 고른 수트가 있는 줄 바로 아래에 끼운다
   const pickedAt = active ? shown.indexOf(active.item) : -1;
   const detailAfter = pickedAt < 0 ? -1 : Math.min(pickedAt | 1, shown.length - 1);
-  const detail = active && items !== null && <SuitDetail item={active.item} onZoom={(index) => setZoom({ item: active.item, index })} />;
+  const detail = active && items !== null && <SuitDetail item={active.item} onZoom={(photo) => setZoom({ item: active.item, index: viewerPhotos(active.item).indexOf(photo) })} />;
 
   return (
     <div className="mt-8 grid gap-10 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:gap-10">
@@ -138,7 +141,7 @@ export function RentalOptions() {
 
       {zoom && (
         <PhotoViewer
-          photos={zoom.item.photos}
+          photos={viewerPhotos(zoom.item)}
           index={zoom.index}
           name={itemName(zoom.item)}
           onIndex={(index) => setZoom({ ...zoom, index })}
@@ -150,9 +153,10 @@ export function RentalOptions() {
 }
 
 /** 수트 상세 — 2026-12-23 시안의 초록 칸. 관리자가 비워 둔 칸은 그리지 않는다 */
-function SuitDetail({ item, onZoom }: { item: RentalItem; onZoom: (index: number) => void }) {
+function SuitDetail({ item, onZoom }: { item: RentalItem; onZoom: (photo: string) => void }) {
   const name = itemName(item);
   const empty = !item.composition && !item.description && item.photos.length === 0;
+  const thumbs = item.photos.length > 0 ? item.photos : item.image ? [item.image] : [];
   return (
     <section aria-label={`${name} 상세`} style={GOTHIC} className="flex flex-col gap-6 break-keep">
       {empty && <p className="text-muted text-sm">이 수트의 상세 내용을 준비하고 있습니다.</p>}
@@ -168,13 +172,13 @@ function SuitDetail({ item, onZoom }: { item: RentalItem; onZoom: (index: number
           <p className="text-primary mt-2 text-[15px] leading-relaxed whitespace-pre-line">{item.description}</p>
         </div>
       )}
-      {item.photos.length > 0 && (
+      {thumbs.length > 0 && (
         <ul className="grid grid-cols-3 gap-2 md:gap-3">
-          {item.photos.map((photo, i) => (
+          {thumbs.map((photo, i) => (
             <li key={i}>
               <button
                 type="button"
-                onClick={() => onZoom(i)}
+                onClick={() => onZoom(photo)}
                 aria-label={`${name} 사진 ${i + 1} 크게 보기`}
                 className="bg-surface group/photo relative block aspect-[5/7] w-full cursor-zoom-in overflow-hidden focus-visible:outline-offset-[-2px]"
               >
